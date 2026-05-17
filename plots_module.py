@@ -38,7 +38,6 @@ def plot_kmax(summary):
     fig.suptitle('Залежність ефективності ймовірнісного алгоритму від Kmax\n(n = 50, K = 30 задач)',
                  fontsize=13, fontweight='bold')
 
-    # Ліворуч: Tmax та Δ
     ax1 = axes[0]
     ax1.plot(kmax_vals, tmax_vals, color=STYLE['prob']['color'],
              marker=STYLE['prob']['marker'], linewidth=2, markersize=7, label='Tmax (ймовірнісний)')

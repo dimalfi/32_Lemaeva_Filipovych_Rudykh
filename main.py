@@ -17,19 +17,15 @@ from algorithms import (
 from experiments import experiment_kmax, experiment_tree_structure, experiment_size
 from plots_module import plot_kmax, plot_tree_structure, plot_size
 
-S = [2.0, 1.0, 0.5]   # швидкості бригад
+S = [2.0, 1.0, 0.5]   
 
-# ── поточна задача (глобальний стан) ──
+
 current_task = {
     'n':        None,
     't':        None,
     'children': None,
     'set':      False,
 }
-
-# ─────────────────────────────────────────────
-#  Утиліти виводу
-# ─────────────────────────────────────────────
 
 def header(text):
     w = 60
@@ -44,9 +40,6 @@ def print_schedule(schedule, t, s):
     for (j, k, Sj, Cj) in sorted(schedule, key=lambda x: x[2]):
         print(f"  J{j+1:<7} {brigade_names[k]:<14} {Sj:>10.2f} {Cj:>10.2f}")
 
-# ─────────────────────────────────────────────
-#  Меню введення задачі
-# ─────────────────────────────────────────────
 
 def menu_input():
     header("Введення даних задачі")
@@ -168,10 +161,6 @@ def input_from_file():
         print(f"  [!] Помилка зчитування: {e}")
 
 
-# ─────────────────────────────────────────────
-#  Розв'язання задачі
-# ─────────────────────────────────────────────
-
 def menu_solve():
     if not current_task['set']:
         print("\n  [!] Спочатку задайте задачу (пункт 1 головного меню).")
@@ -197,7 +186,7 @@ def menu_solve():
     sched_g, Tg = greedy_algorithm(n, t, ch, S)
     time_g = (time.perf_counter() - t0) * 1000
 
-    # Ймовірнісний
+ 
     t0 = time.perf_counter()
     sched_p, Tp = probabilistic_algorithm(n, t, ch, S, Kmax)
     time_p = (time.perf_counter() - t0) * 1000
@@ -215,7 +204,6 @@ def menu_solve():
     print("\n  Розклад ймовірнісного алгоритму:")
     print_schedule(sched_p, t, S)
 
-    # Збереження у файл
     save = input("\n  Зберегти результати у файл? (так/ні) [ні]: ").strip().lower()
     if save in ('так', 'т', 'yes', 'y', '1'):
         fname = input("  Введіть назву файлу [results.txt]: ").strip() or "results.txt"
@@ -231,10 +219,6 @@ def menu_solve():
             f.write(f"Покращення:   delta={delta:.2f}%\n")
         print(f"  [✓] Результати збережено у '{fname}'.")
 
-
-# ─────────────────────────────────────────────
-#  Вивід даних задачі
-# ─────────────────────────────────────────────
 
 def menu_show():
     if not current_task['set']:
@@ -276,10 +260,6 @@ def menu_show():
                     f.write(f"{p+1} {c+1}\n")
         print(f"  [✓] Дані збережено у '{fname}'.")
 
-
-# ─────────────────────────────────────────────
-#  Меню експериментів
-# ─────────────────────────────────────────────
 
 def menu_experiments():
     header("Проведення експериментів")
@@ -355,9 +335,6 @@ def run_exp3():
     print(f"\n  [✓] Графік збережено: {path}")
 
 
-# ─────────────────────────────────────────────
-#  Головне меню
-# ─────────────────────────────────────────────
 
 def main():
     while True:

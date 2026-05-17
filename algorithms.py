@@ -7,10 +7,6 @@ import random
 import time
 
 
-# ─────────────────────────────────────────────
-#  Допоміжні функції для роботи з деревом
-# ─────────────────────────────────────────────
-
 def compute_levels(n, children):
     """
     Обчислює рівні вершин дерева outtree (від листів до кореня).
@@ -18,9 +14,7 @@ def compute_levels(n, children):
     Для листів: level(v) = t'v
     Повертає словник {вершина: рівень}.
     """
-    # t'j вже закладено ззовні; тут рахуємо структурний рівень (кількість кроків)
     level = {}
-    # Топологічний порядок (BFS від кореня, потім обробляємо знизу вгору)
     order = []
     visited = set()
     queue = [0]
@@ -33,7 +27,6 @@ def compute_levels(n, children):
         for u in children.get(v, []):
             queue.append(u)
 
-    # Обробляємо у зворотному порядку (від листів до кореня)
     for v in reversed(order):
         ch = children.get(v, [])
         if not ch:
@@ -72,7 +65,6 @@ def compute_weighted_levels(n, children, t_min):
 
 def find_critical_path(children, level):
     """Знаходить множину вершин критичного шляху."""
-    # Корінь — вершина з максимальним рівнем
     root = max(level, key=lambda v: level[v])
     cp = set()
     stack = [root]
@@ -97,10 +89,6 @@ def build_parent_map(n, children):
     return parent
 
 
-# ─────────────────────────────────────────────
-#  Жадібний алгоритм
-# ─────────────────────────────────────────────
-
 def greedy_algorithm(n, t, children, s):
     """
     Жадібний алгоритм складання розкладу.
@@ -117,20 +105,20 @@ def greedy_algorithm(n, t, children, s):
     smax = max(s)
     t_min = [tj / smax for tj in t]
 
-    # Зважені рівні та критичний шлях
+
     level = compute_weighted_levels(n, children, t_min)
     cp = find_critical_path(children, level)
     parent = build_parent_map(n, children)
 
-    # Ініціалізація
-    free = [0.0] * m          # час звільнення бригади k
-    finish = [-1.0] * n       # час завершення роботи j
+    
+    free = [0.0] * m          
+    finish = [-1.0] * n     
     assigned = [False] * n
     schedule = []
 
     remaining = n
     while remaining > 0:
-        # Формуємо READY: всі попередники завершені
+  
         ready = []
         for j in range(n):
             if assigned[j]:
@@ -139,7 +127,6 @@ def greedy_algorithm(n, t, children, s):
             if p is None or finish[p] >= 0:
                 ready.append(j)
 
-        # Сортуємо: спочатку CP за спаданням тривалості, потім решта за спаданням
         cp_ready    = sorted([j for j in ready if j in cp],    key=lambda j: t[j], reverse=True)
         other_ready = sorted([j for j in ready if j not in cp], key=lambda j: t[j], reverse=True)
         ordered = cp_ready + other_ready
@@ -168,10 +155,6 @@ def greedy_algorithm(n, t, children, s):
     Tmax = max(finish)
     return schedule, Tmax
 
-
-# ─────────────────────────────────────────────
-#  Ймовірнісний алгоритм
-# ─────────────────────────────────────────────
 
 def probabilistic_algorithm(n, t, children, s, Kmax):
     """
@@ -211,7 +194,6 @@ def probabilistic_algorithm(n, t, children, s, Kmax):
             cp_ready    = [j for j in ready if j in cp]
             other_ready = [j for j in ready if j not in cp]
 
-            # Ймовірнісний вибір роботи (LPT: ймовірність ~ тривалість)
             S = cp_ready if cp_ready else other_ready
             total = sum(t[j] for j in S)
             if total == 0:
@@ -227,7 +209,6 @@ def probabilistic_algorithm(n, t, children, s, Kmax):
                         j_star = j
                         break
 
-            # Детермінований вибір бригади
             p = parent[j_star]
             rj = finish[p] if p is not None else 0.0
             best_k = 0
@@ -254,10 +235,6 @@ def probabilistic_algorithm(n, t, children, s, Kmax):
     return best_schedule, best_Tmax
 
 
-# ─────────────────────────────────────────────
-#  Генератор задач
-# ─────────────────────────────────────────────
-
 def generate_task(n, seed=None):
     """
     Генерує випадкову задачу:
@@ -280,11 +257,9 @@ def generate_task_wide(n, seed=None):
     t = [random.randint(1, 10) for _ in range(n)]
     children = {j: [] for j in range(n)}
     for j in range(1, n):
-        # 80% шанс підключитись до кореня або першого рівня
         pool = list(range(max(1, j - max(1, n // 5)), j))
         if not pool:
             pool = list(range(j))
-        # Широке: переважно підключаємось до перших вершин
         p = random.choice(list(range(min(j, max(1, n // 4)))))
         children[p].append(j)
     return t, children
@@ -297,7 +272,6 @@ def generate_task_deep(n, seed=None):
     t = [random.randint(1, 10) for _ in range(n)]
     children = {j: [] for j in range(n)}
     for j in range(1, n):
-        # 80% шанс підключитись до безпосереднього попередника (ланцюг)
         if random.random() < 0.8:
             p = j - 1
         else:

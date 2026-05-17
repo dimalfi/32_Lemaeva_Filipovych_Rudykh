@@ -9,13 +9,11 @@ from algorithms import (
     generate_task, generate_task_wide, generate_task_deep
 )
 
-S = [2.0, 1.0, 0.5]   # швидкості бригад (фіксовані)
-K_EXPERIMENTS = 30     # кількість незалежних задач для усереднення
+S = [2.0, 1.0, 0.5] 
+K_EXPERIMENTS = 30    
 
 
-# ─────────────────────────────────────────────
-#  Експеримент 1: визначення оптимального Kmax
-# ─────────────────────────────────────────────
+
 
 def experiment_kmax(n=50, K=K_EXPERIMENTS, kmax_values=None, verbose=True):
     """
@@ -61,9 +59,6 @@ def experiment_kmax(n=50, K=K_EXPERIMENTS, kmax_values=None, verbose=True):
     return summary
 
 
-# ─────────────────────────────────────────────
-#  Експеримент 2: вплив структури дерева
-# ─────────────────────────────────────────────
 
 def experiment_tree_structure(n=50, K=K_EXPERIMENTS, Kmax=50, verbose=True):
     """
@@ -104,9 +99,6 @@ def experiment_tree_structure(n=50, K=K_EXPERIMENTS, Kmax=50, verbose=True):
     return summary
 
 
-# ─────────────────────────────────────────────
-#  Експеримент 3: вплив розмірності
-# ─────────────────────────────────────────────
 
 def experiment_size(n_values=None, K=K_EXPERIMENTS, Kmax=50, verbose=True):
     """
