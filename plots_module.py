@@ -28,7 +28,6 @@ def _save(fig, name):
 
 
 def plot_kmax(summary):
-    """Графік залежності Tmax та часу від Kmax."""
     kmax_vals = sorted(summary.keys())
     tmax_vals = [summary[k]['avg_tmax'] for k in kmax_vals]
     time_vals = [summary[k]['avg_time'] for k in kmax_vals]
@@ -71,7 +70,6 @@ def plot_kmax(summary):
 
 
 def plot_tree_structure(summary):
-    """Графік порівняння широкого та вузького дерева."""
     labels = list(summary.keys())
     avg_tg    = [summary[l]['avg_tgreedy'] for l in labels]
     avg_tp    = [summary[l]['avg_tprob']   for l in labels]
@@ -109,7 +107,6 @@ def plot_tree_structure(summary):
 
 
 def plot_size(summary):
-    """Два графіки: Tmax(n) та час(n)."""
     n_vals     = sorted(summary.keys())
     tg_vals    = [summary[n]['avg_tgreedy'] for n in n_vals]
     tp_vals    = [summary[n]['avg_tprob']   for n in n_vals]
