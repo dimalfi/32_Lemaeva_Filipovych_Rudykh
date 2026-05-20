@@ -158,59 +158,27 @@ def probabilistic_algorithm(n, t, children, s, Kmax):
             cp_ready = [j for j in ready if j in cp]
             other_ready = [j for j in ready if j not in cp]
 
-            ordered = []
-            
-            if cp_ready:
-                total_cp = sum(t[j] for j in cp_ready)
-                temp_cp = cp_ready.copy()
-                while temp_cp:
-                    if total_cp == 0:
-                        chosen = random.choice(temp_cp)
-                    else:
-                        probs = [t[j] / total_cp for j in temp_cp]
-                        r = random.random()
-                        cumul = 0.0
-                        chosen = temp_cp[-1]
-                        for idx, j in enumerate(temp_cp):
-                            cumul += probs[idx]
-                            if r <= cumul:
-                                chosen = j
-                                break
-                    ordered.append(chosen)
-                    temp_cp.remove(chosen)
-                    total_cp = sum(t[j] for j in temp_cp) if temp_cp else 0
-
-            if other_ready:
-                total_other = sum(t[j] for j in other_ready)
-                temp_other = other_ready.copy()
-                while temp_other:
-                    if total_other == 0:
-                        chosen = random.choice(temp_other)
-                    else:
-                        probs = [t[j] / total_other for j in temp_other]
-                        r = random.random()
-                        cumul = 0.0
-                        chosen = temp_other[-1]
-                        for idx, j in enumerate(temp_other):
-                            cumul += probs[idx]
-                            if r <= cumul:
-                                chosen = j
-                                break
-                    ordered.append(chosen)
-                    temp_other.remove(chosen)
-                    total_other = sum(t[j] for j in temp_other) if temp_other else 0
+            random.shuffle(cp_ready)
+            random.shuffle(other_ready)
+            ordered = cp_ready + other_ready
 
             for j in ordered:
+                if assigned[j]:
+                    continue 
+                    
                 p = parent[j]
                 rj = finish[p] if p is not None else 0.0
 
-                best_k = 0
+                best_k = -1
                 best_start = float('inf')
                 for k in range(m):
                     start_k = max(free[k], rj)
-                    if start_k < best_start or (start_k == best_start and s[k] > s[best_k]):
+                    if start_k < best_start:
                         best_start = start_k
                         best_k = k
+
+                if best_k == -1:
+                    best_k = 0
 
                 Sj = best_start
                 Cj = Sj + t[j] / s[best_k]
@@ -221,14 +189,6 @@ def probabilistic_algorithm(n, t, children, s, Kmax):
                 remaining -= 1
 
         Tmax = max(finish) if finish else float('inf')
-        
-        improved_schedule, improved_Tmax = _local_search(
-            schedule, n, t, s, parent, children, finish
-        )
-        
-        if improved_Tmax < Tmax:
-            Tmax = improved_Tmax
-            schedule = improved_schedule
 
         if Tmax < best_Tmax:
             best_Tmax = Tmax
@@ -237,9 +197,6 @@ def probabilistic_algorithm(n, t, children, s, Kmax):
     return best_schedule, best_Tmax
 
 def _local_search(schedule, n, t, s, parent, children, original_finish):
-    """
-    Локальний пошук
-    """
     m = len(s)
     
     best_schedule = schedule[:]

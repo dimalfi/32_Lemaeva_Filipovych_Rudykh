@@ -13,13 +13,7 @@ S = [2.0, 1.0, 0.5]
 K_EXPERIMENTS = 30    
 
 
-
-
 def experiment_kmax(n=50, K=K_EXPERIMENTS, kmax_values=None, verbose=True):
-    """
-    Визначає ефективне значення Kmax ймовірнісного алгоритму.
-    Фіксований розмір задачі n=50, K незалежних задач.
-    """
     if kmax_values is None:
         kmax_values = [10, 20, 50, 100]
 
@@ -61,9 +55,6 @@ def experiment_kmax(n=50, K=K_EXPERIMENTS, kmax_values=None, verbose=True):
 
 
 def experiment_tree_structure(n=50, K=K_EXPERIMENTS, Kmax=50, verbose=True):
-    """
-    Порівнює жадібний і ймовірнісний алгоритми на широких та вузьких деревах.
-    """
     generators = {
         'Широке дерево':  generate_task_wide,
         'Вузьке дерево':  generate_task_deep,
@@ -101,9 +92,6 @@ def experiment_tree_structure(n=50, K=K_EXPERIMENTS, Kmax=50, verbose=True):
 
 
 def experiment_size(n_values=None, K=K_EXPERIMENTS, Kmax=50, verbose=True):
-    """
-    Досліджує вплив кількості робіт n на Tmax та час виконання.
-    """
     if n_values is None:
         n_values = [5, 10, 20, 50, 100, 200, 500]
 
